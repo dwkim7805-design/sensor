@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sensor-monitor-v1';
+const CACHE_NAME = 'sensor-monitor-v3';
 const ASSETS = [
   './',
   './index.html',

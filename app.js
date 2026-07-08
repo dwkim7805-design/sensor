@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://qxyxkofhzeutijjbkugz.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4eXhrb2ZoemV1dGlqamJrdWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0NTQ5MzEsImV4cCI6MjA5OTAzMDkzMX0.4i6aQ5VwY2LF9ul-mWmQSNllXtbj3cbNpto2s9urNeA";
 
 // Initialize Supabase Client
-const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // State Variables
 let sensorData = [];
@@ -87,7 +87,7 @@ async function fetchSensorLogs() {
   setConnectionStatus('connecting', '데이터 불러오는 중...');
   try {
     // Attempt to query sensor_logs2 ordered by id descending
-    let { data, error } = await supabase
+    let { data, error } = await supabaseClient
       .from('sensor_logs2')
       .select('*')
       .order('id', { ascending: false })
@@ -96,7 +96,7 @@ async function fetchSensorLogs() {
     if (error) {
       // If ordering by 'id' fails, fallback to ordering by 'created_at' or simple select
       console.warn('Ordering by id failed, trying created_at...', error);
-      const fallbackQuery = await supabase
+      const fallbackQuery = await supabaseClient
         .from('sensor_logs2')
         .select('*')
         .order('created_at', { ascending: false })
@@ -378,7 +378,7 @@ function handleNewRecord(newRecord) {
 function setupRealtimeSubscription() {
   console.log('Initializing Supabase Postgres Real-time Channel...');
   
-  const channel = supabase
+  const channel = supabaseClient
     .channel('public:sensor_logs2')
     .on(
       'postgres_changes',
