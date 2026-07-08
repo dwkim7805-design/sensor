@@ -10,6 +10,7 @@ let sensorData = [];
 let chartInstance = null;
 let currentMetricView = 'all'; // 'all', 'temp', 'humidity', 'co'
 let searchFilter = '';
+let lastRealtimeSignalTime = 0;
 
 // DOM Elements
 const connStatus = document.getElementById('conn-status');
@@ -133,12 +134,27 @@ function updateDashboardUI() {
   valHumidity.innerText = latest.humidity_percent !== undefined ? latest.humidity_percent.toFixed(1) : '--.-';
   valCo.innerText = latest.co_ppm !== undefined ? latest.co_ppm.toFixed(1) : '--.-';
 
-  // Update System Status Card based on status_code
-  updateStatusCard(latest.status_code, latest.temperature_c);
+  // Update System Status Card based on active connection
+  const diffMs = Date.now() - lastRealtimeSignalTime;
+  if (diffMs < 10000) {
+    updateStatusCard(latest.status_code, latest.temperature_c);
+  } else {
+    setOfflineOrWaiting();
+  }
 
   // Update Charts & Tables
   renderCharts();
   renderTable();
+}
+
+// Set System Status Card to offline/waiting state
+function setOfflineOrWaiting() {
+  systemStatusCard.className = 'metric-card card-status normal'; // normal style
+  valStatus.innerText = '연결대기';
+  valStatusDesc.innerText = '실시간 아두이노 데이터 수신 대기 중...';
+  statusIconBox.innerHTML = '<i data-lucide="radio"></i>';
+  lucide.createIcons();
+  setConnectionStatus('connecting', '아두이노 연결 대기 중');
 }
 
 // Update Status Card based on hybrid logic
@@ -353,6 +369,9 @@ function renderTable() {
 function handleNewRecord(newRecord) {
   console.log('Processing real-time log: ', newRecord);
 
+  // Update the last realtime signal time to now
+  lastRealtimeSignalTime = Date.now();
+
   // Push new log to end of local state
   sensorData.push(newRecord);
 
@@ -435,3 +454,15 @@ chartToggles.forEach(btn => {
 lucide.createIcons();
 fetchSensorLogs();
 setupRealtimeSubscription();
+
+// Check for connection timeout every second
+setInterval(() => {
+  if (sensorData.length > 0) {
+    const diffMs = Date.now() - lastRealtimeSignalTime;
+    if (diffMs >= 10000) {
+      setOfflineOrWaiting();
+    } else {
+      setConnectionStatus('online', '실시간 연결됨');
+    }
+  }
+}, 1000);
