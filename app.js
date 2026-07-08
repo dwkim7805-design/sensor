@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://qxyxkofhzeutijjbkugz.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4eXhrb2ZoemV1dGlqamJrdWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0NTQ5MzEsImV4cCI6MjA5OTAzMDkzMX0.4i6aQ5VwY2LF9ul-mWmQSNllXtbj3cbNpto2s9urNeA";
 
 // Initialize Supabase Client
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // State Variables
 let sensorData = [];
