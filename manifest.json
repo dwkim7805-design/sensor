@@ -1,0 +1,23 @@
+{
+  "name": "Sensor Monitor Dashboard",
+  "short_name": "SensorMon",
+  "description": "Real-time PWA dashboard for monitoring sensor_logs2 from Supabase.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

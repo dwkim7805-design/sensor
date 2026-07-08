@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 IoT 센서 모니터링 시스템</title>
+  
+  <!-- PWA Settings -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Libraries -->
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <img src="icon.png" alt="Logo" class="logo-img">
+        <div class="title-wrapper">
+          <h1>SENSOR<span>LIVE</span></h1>
+          <p>IoT 환경 모니터링 & 이상 탐지</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="status-badge connecting" id="conn-status">
+          <span class="pulse-dot"></span>
+          <span class="status-text">연결 중...</span>
+        </div>
+        <button id="install-btn" class="btn btn-primary btn-install" style="display: none;">
+          <i data-lucide="download"></i> 앱 설치
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      <!-- Row 1: Key Metrics Card Grid -->
+      <div class="metrics-grid">
+        <!-- Card 1: Temp -->
+        <div class="metric-card card-temp" id="card-temp">
+          <div class="card-bg-gradient"></div>
+          <div class="card-header">
+            <div class="icon-box">
+              <i data-lucide="thermometer"></i>
+            </div>
+            <span class="metric-title">온도 (Temperature)</span>
+          </div>
+          <div class="card-value-container">
+            <span class="metric-value" id="val-temp">--.-</span>
+            <span class="metric-unit">°C</span>
+          </div>
+          <div class="card-footer">
+            <span class="trend-badge positive" id="trend-temp">
+              <i data-lucide="activity"></i> 실시간 감시 중
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 2: Humidity -->
+        <div class="metric-card card-humidity" id="card-humidity">
+          <div class="card-bg-gradient"></div>
+          <div class="card-header">
+            <div class="icon-box">
+              <i data-lucide="droplets"></i>
+            </div>
+            <span class="metric-title">습도 (Humidity)</span>
+          </div>
+          <div class="card-value-container">
+            <span class="metric-value" id="val-humidity">--.-</span>
+            <span class="metric-unit">%</span>
+          </div>
+          <div class="card-footer">
+            <span class="trend-badge positive" id="trend-humidity">
+              <i data-lucide="activity"></i> 실시간 감시 중
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 3: CO -->
+        <div class="metric-card card-co" id="card-co">
+          <div class="card-bg-gradient"></div>
+          <div class="card-header">
+            <div class="icon-box">
+              <i data-lucide="wind"></i>
+            </div>
+            <span class="metric-title">일산화탄소 (CO)</span>
+          </div>
+          <div class="card-value-container">
+            <span class="metric-value" id="val-co">--.-</span>
+            <span class="metric-unit">ppm</span>
+          </div>
+          <div class="card-footer">
+            <span class="trend-badge positive" id="trend-co">
+              <i data-lucide="activity"></i> 실시간 감시 중
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 4: Overall Status (Anomaly) -->
+        <div class="metric-card card-status normal" id="card-system-status">
+          <div class="card-bg-gradient"></div>
+          <div class="card-header">
+            <div class="icon-box" id="status-icon-box">
+              <i data-lucide="shield-check"></i>
+            </div>
+            <span class="metric-title">시스템 상태 (Status)</span>
+          </div>
+          <div class="card-value-container">
+            <span class="status-large-text" id="val-status">연결대기</span>
+          </div>
+          <div class="card-footer">
+            <span class="status-desc" id="val-status-desc">Supabase 데이터 수신 대기 중</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Charts Area -->
+      <section class="chart-section dashboard-block">
+        <div class="block-header">
+          <div class="block-title">
+            <i data-lucide="trending-up"></i>
+            <h2>실시간 측정 트렌드 (최근 50개 로그)</h2>
+          </div>
+          <div class="chart-toggles">
+            <button class="btn btn-outline active" data-metric="all">전체</button>
+            <button class="btn btn-outline" data-metric="temp">온도</button>
+            <button class="btn btn-outline" data-metric="humidity">습도</button>
+            <button class="btn btn-outline" data-metric="co">일산화탄소</button>
+          </div>
+        </div>
+        <div class="chart-body">
+          <div id="timeline-chart"></div>
+        </div>
+      </section>
+
+      <!-- Row 3: History Data Table -->
+      <section class="table-section dashboard-block">
+        <div class="block-header">
+          <div class="block-title">
+            <i data-lucide="database"></i>
+            <h2>센서 데이터 실시간 이력</h2>
+          </div>
+          <div class="table-controls">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="search-input" placeholder="상태 코드(0,1,2) 검색...">
+            </div>
+            <button class="btn btn-icon" id="btn-refresh" title="새로고침">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+          </div>
+        </div>
+        <div class="table-body">
+          <div class="table-responsive">
+            <table class="sensor-table">
+              <thead>
+                <tr>
+                  <th>기록 시간</th>
+                  <th>온도 (°C)</th>
+                  <th>습도 (%)</th>
+                  <th>일산화탄소 (CO ppm)</th>
+                  <th>상태 판정</th>
+                </tr>
+              </thead>
+              <tbody id="sensor-table-body">
+                <tr>
+                  <td colspan="5" class="table-empty">데이터를 가져오는 중입니다...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <p>&copy; 2026 SensorLive. All rights reserved. Powered by Supabase & Vercel.</p>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
